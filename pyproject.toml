@@ -1,0 +1,26 @@
+[project]
+name = "tonal-rag-ci-gate"
+version = "0.1.0"
+description = "A deterministic regression gate for RAG systems in CI."
+readme = "README.md"
+license = "Apache-2.0"
+requires-python = ">=3.12"
+dependencies = [
+    "ai-rag-common-framework==0.27.1",
+    "rag-evaluation-framework==0.4.0",
+    "tonal-harness==0.2.1",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["rag_gate"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
