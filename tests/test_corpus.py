@@ -59,3 +59,21 @@ def test_manifest_records_where_each_document_came_from():
     manifest = json.loads((ROOT / "corpus" / "manifest.json").read_text(encoding="utf-8"))
     for document in manifest["documents"]:
         assert document["repository"] and document["commit"] and document["tag"]
+
+
+@pytest.mark.parametrize("documents", [None, [None]])
+def test_malformed_manifest_is_a_setup_error(tmp_path, documents):
+    (tmp_path / "manifest.json").write_text(json.dumps({"documents": documents}), encoding="utf-8")
+    with pytest.raises(SetupError, match="manifest"):
+        load_corpus(tmp_path)
+
+
+@pytest.mark.parametrize("block", ["````\n```\n# x\n```\n````", "~~~\n# x\nrun\n~~~"])
+def test_long_and_tilde_fences_hide_headings(block):
+    assert [s.id for s in split_sections("demo", f"# A\n\n{block}\n\n# B\n\ntext\n")] == ["demo#a", "demo#b"]
+
+
+def test_numbered_ids_never_collide_with_a_real_heading():
+    ids = [s.id for s in split_sections("demo", "# A\n\n1\n\n# A\n\n2\n\n# A-1\n\n3\n")]
+    assert ids[:2] == ["demo#a", "demo#a-1"]
+    assert len(set(ids)) == 3
