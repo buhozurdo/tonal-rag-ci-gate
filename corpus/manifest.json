@@ -22,7 +22,7 @@
     {
       "id": "tonal",
       "path": "tonal.md",
-      "repository": "https://github.com/buhozurdo/tonal",
+      "repository": "https://github.com/buhozurdo/tonal-harness",
       "source_path": "README.md",
       "tag": "v0.2.1",
       "commit": "e1471df405266d50797a32e5b44bffaf434adb54671d9c0a9b51eed6c00453f4",
