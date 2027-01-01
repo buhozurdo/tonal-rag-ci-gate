@@ -1,0 +1,30 @@
+version: "1.0"
+project: "tonal-rag-ci-gate"
+
+determinism:
+  enabled: true
+  seed: 42
+  timezone: "UTC"
+  as_of: "2027-01-01T00:00:00Z"
+  require_lockfile: true
+
+environment:
+  runner: local
+
+stages:
+  - name: preflight
+    plugin: secret-scanner
+
+  # tonal turns any failing command into exit code 1, and keeps 2 for inputs it cannot
+  # read. So this stage only measures: when it cannot verify, it leaves no metrics file
+  # and the next stage stops the run with exit code 2.
+  - name: evaluate
+    commands:
+      - rag-gate evaluate --under-harness
+
+  - name: quality-gate
+    plugin: rule-engine-mini
+    config:
+      metrics: .tonal/rag-metrics.json
+    rules:
+      - "gates.failed == 0"
