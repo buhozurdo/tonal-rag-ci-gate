@@ -64,3 +64,8 @@ def test_a_sentence_wrapped_before_inline_code_stays_whole():
     assert Pipeline([wrapped]).ask("What number does it return?").answer == (
         "It returns a number, a `Result`, or `None` to skip."
     )
+
+
+def test_prose_right_below_a_heading_is_not_lost():
+    document = Document(id="d#color", content="# Color\nThe lantern is painted green.")
+    assert Pipeline([document]).ask("What color is the lantern?").answer == "The lantern is painted green."

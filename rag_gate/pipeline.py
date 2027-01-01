@@ -57,6 +57,7 @@ class Bm25Strategy(BaseRetrievalStrategy):
 def _sentences(text: str) -> list[str]:
     """Split prose into sentences, keeping list items and table rows whole. Headings are not answers."""
     parts: list[str] = []
+    text = re.sub(r"(?m)^(#{1,6} .*)$", r"\1\n", text)
     for line in re.sub(r"(?<![\n|])\n(?![\n|*\-#]|```)", " ", text).splitlines():
         line = line.strip()
         if line.startswith("#"):
