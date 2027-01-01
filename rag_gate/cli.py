@@ -51,9 +51,11 @@ def _run():
 
 
 def _evaluate() -> int:
+    # First of all, before anything can fail: old results must never pass for new ones.
+    METRICS.unlink(missing_ok=True)
+
     from rag_gate.evaluation import compare, load_baseline, load_gates
 
-    METRICS.unlink(missing_ok=True)
     report = _run()
     verdict = compare(report, load_baseline(BASELINE), load_gates(GATES))
 
@@ -73,6 +75,8 @@ def _evaluate() -> int:
 def _accept_baseline(reason: str) -> int:
     if os.environ.get("CI"):
         raise SetupError("the baseline only moves in a reviewed pull request, never in CI")
+    if not reason.strip():
+        raise SetupError("--reason cannot be blank")
     report = _run()
     report.metadata["reason"] = reason
     BASELINE.write_text(report.model_dump_json(indent=2) + "\n", encoding="utf-8", newline="\n")
@@ -104,6 +108,8 @@ def main() -> int:
         traceback.print_exc()
         print("Cannot verify: the evaluation crashed", file=sys.stderr)
         code = 2
+    if code == 2 and METRICS.exists():
+        return code  # Old results could not be deleted, so the next stage must not run.
     return 0 if getattr(args, "under_harness", False) else code
 
 

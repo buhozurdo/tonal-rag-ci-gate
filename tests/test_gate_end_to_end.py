@@ -89,9 +89,24 @@ def test_stale_results_are_never_reused(repo):
     assert tonal(repo).returncode == 2
 
 
+def test_stale_results_are_never_reused_when_an_import_breaks(repo):
+    assert tonal(repo).returncode == 0
+    (repo / "rag_evaluation.py").write_text("raise ImportError('broken install')", encoding="utf-8")
+    result = tonal(repo)
+    assert result.returncode == 2, result.stdout + result.stderr
+
+
 def test_the_baseline_cannot_be_accepted_in_ci(repo):
     before = (repo / "eval" / "baseline.json").read_bytes()
     result = execute(repo, "rag_gate", "accept-baseline", "--reason", "because", CI="true")
+    assert result.returncode == 2
+    assert (repo / "eval" / "baseline.json").read_bytes() == before
+
+
+@pytest.mark.parametrize("reason", ["", "  "])
+def test_the_baseline_needs_a_real_reason(repo, reason):
+    before = (repo / "eval" / "baseline.json").read_bytes()
+    result = execute(repo, "rag_gate", "accept-baseline", "--reason", reason)
     assert result.returncode == 2
     assert (repo / "eval" / "baseline.json").read_bytes() == before
 

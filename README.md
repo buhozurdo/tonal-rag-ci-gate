@@ -3,10 +3,11 @@
 **Your RAG got worse. Your tests didn't notice. This gate does.**
 
 A small, friendly example of a deterministic regression gate for RAG systems in CI: a golden dataset goes in, answers get scored against a committed
-baseline, and the pull request is blocked when quality drops. No API keys, no network, no LLM judge in the PR path — same input, same result, on your machine and in CI.
+baseline, and the gate fails when quality drops. Run it locally today; the workflow that blocks pull requests comes next. No API keys, no network, no LLM judge in the PR path — same input, same result, on your machine and in CI.
 
-> 🚧 **Heads up:** this example is being built in the open. The design below is
-> final; the pipeline, dataset and workflows are landing step by step (see
+> 🚧 **Heads up:** this example is being built in the open. The pipeline, dataset
+> and local gate work today. Whatever this page says about CI and pull requests is
+> the design: those workflows do not exist yet (see
 > [Where this is going](#where-this-is-going)). Star or watch the repo if you
 > want to follow along.
 
@@ -64,6 +65,8 @@ Quality Gates: PASSED
   [PASS] groundedness: 1.0000 (delta +0.0000)
 ```
 
+To run the tests too, add pytest with `pip install -e ".[dev]"` and run `pytest`. It is not in the lockfile, which only pins what the gate needs.
+
 Those scores are not flattering, and that's on purpose. The pipeline is BM25 search plus a generator that quotes sentences instead of calling an LLM, so it misses some questions. We kept the questions and committed the real numbers: a gate needs an honest baseline, not a perfect one.
 
 | Metric | What it asks |
@@ -84,7 +87,7 @@ rag-gate accept-baseline --reason "Why the new scores are acceptable"
 
 And because a gate you never see fail is just a decoration, the next milestone adds a demo script that deliberately breaks the retriever so you can watch the gate catch it and name the cases that degraded.
 
-## A few rules we actually enforce
+## The rules of this gate
 
 - **The baseline only moves in a reviewed PR.** CI never regenerates it. If the numbers changed, a human explains why the new ones are acceptable.
 - **Dataset changes bump the version.** Comparing against a baseline from a different dataset is rejected, not silently averaged away.
