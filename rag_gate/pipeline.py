@@ -24,7 +24,8 @@ MAX_SENTENCES = 2
 MIN_COVERAGE = 0.5
 
 _DOCUMENT = re.compile(r'<document id="[^"]*">\n(.*?)\n</document>', re.DOTALL)
-_QUESTION = re.compile(r"\n\nUser Question: (.*)\n\nAnswer:$", re.DOTALL)
+# The engine escapes documents, so the first </context> is the real end of the evidence.
+_PROMPT = re.compile(r"(.*?)\n</context>\n\nUser Question: (.*)\n\nAnswer:$", re.DOTALL)
 
 
 @dataclass(frozen=True)
@@ -74,9 +75,9 @@ class ExtractiveClient(BaseLLMClient):
 
     async def complete(self, messages, model=None, temperature=None, **_) -> ChatResponse:
         prompt = messages[-1].text_content()
-        question = content_terms(_QUESTION.search(prompt).group(1))
-        contexts = [xml.sax.saxutils.unescape(c) for c in _DOCUMENT.findall(prompt)]
-        return ChatResponse(content=self._answer(question, contexts), model="extractive-v1")
+        evidence, question = _PROMPT.match(prompt).groups()
+        contexts = [xml.sax.saxutils.unescape(c) for c in _DOCUMENT.findall(evidence)]
+        return ChatResponse(content=self._answer(content_terms(question), contexts), model="extractive-v1")
 
     async def structured_complete(self, messages, response_model, model=None, **_):
         raise NotImplementedError("the extractive client only quotes text")

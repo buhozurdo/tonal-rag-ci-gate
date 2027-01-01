@@ -61,7 +61,7 @@ def test_manifest_records_where_each_document_came_from():
         assert document["repository"] and document["commit"] and document["tag"]
 
 
-@pytest.mark.parametrize("documents", [None, [None]])
+@pytest.mark.parametrize("documents", [None, [None], [], {}, ""])
 def test_malformed_manifest_is_a_setup_error(tmp_path, documents):
     (tmp_path / "manifest.json").write_text(json.dumps({"documents": documents}), encoding="utf-8")
     with pytest.raises(SetupError, match="manifest"):
@@ -71,6 +71,11 @@ def test_malformed_manifest_is_a_setup_error(tmp_path, documents):
 @pytest.mark.parametrize("block", ["````\n```\n# x\n```\n````", "~~~\n# x\nrun\n~~~"])
 def test_long_and_tilde_fences_hide_headings(block):
     assert [s.id for s in split_sections("demo", f"# A\n\n{block}\n\n# B\n\ntext\n")] == ["demo#a", "demo#b"]
+
+
+@pytest.mark.parametrize("line", ["    ```", "```literal```"])
+def test_lines_that_only_look_like_fences_do_not_hide_headings(line):
+    assert [s.id for s in split_sections("demo", f"# A\n\n{line}\n\n# B\n\ntext\n")] == ["demo#a", "demo#b"]
 
 
 def test_numbered_ids_never_collide_with_a_real_heading():
