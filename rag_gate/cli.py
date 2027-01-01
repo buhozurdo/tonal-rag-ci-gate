@@ -100,8 +100,11 @@ def _check_baseline(against: Path) -> int:
 
 def _cannot_verify(message: str) -> int:
     print(f"Cannot verify: {message}", file=sys.stderr)
-    SUMMARY.parent.mkdir(exist_ok=True)
-    SUMMARY.write_text(f"### ⚠️ RAG gate: cannot verify\n\n{message}\n", encoding="utf-8", newline="\n")
+    try:
+        SUMMARY.parent.mkdir(exist_ok=True)
+        SUMMARY.write_text(f"### ⚠️ RAG gate: cannot verify\n\n{message}\n", encoding="utf-8", newline="\n")
+    except OSError as exc:
+        print(f"Could not write {SUMMARY}: {exc}", file=sys.stderr)
     return 2
 
 

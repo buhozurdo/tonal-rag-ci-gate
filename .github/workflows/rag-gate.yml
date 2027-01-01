@@ -20,7 +20,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 2 # The first parent of the merge commit is the branch before the change.
+          fetch-depth: 0 # The baseline check needs the branch as it was before the change.
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
@@ -32,8 +32,11 @@ jobs:
           pip install --require-hashes -r requirements.lock
           pip install --no-deps -e .
       - name: Check that a new baseline is explained
+        env:
+          # A pull request is checked out as a merge commit, and its first parent is the target branch.
+          BEFORE: ${{ github.event_name == 'push' && github.event.before || 'HEAD^1' }}
         run: |
-          git show HEAD^1:eval/baseline.json > "$RUNNER_TEMP/baseline.json"
+          git show "$BEFORE:eval/baseline.json" > "$RUNNER_TEMP/baseline.json"
           rag-gate check-baseline --against "$RUNNER_TEMP/baseline.json"
       - name: Run the gate
         run: tonal run --local --deterministic

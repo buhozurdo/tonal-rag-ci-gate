@@ -144,14 +144,14 @@ def compare(
 
 def check_baseline_change(before: EvaluationReport, after: EvaluationReport) -> None:
     """Refuse a new baseline that hides a dataset edit or does not explain itself."""
-    same_version = (before.dataset_name, before.dataset_version) == (after.dataset_name, after.dataset_version)
+    same_version = before.dataset_version == after.dataset_version
     same_data = before.metadata.get("dataset_sha256") == after.metadata.get("dataset_sha256")
     if same_version and same_data and (before.summary, before.cases) == (after.summary, after.cases):
         return
     if same_version and not same_data:
         raise SetupError("the dataset changed but its version did not; bump the version")
     reason = str(after.metadata.get("reason", "")).strip()
-    if not reason or reason == before.metadata.get("reason"):
+    if not reason or reason == str(before.metadata.get("reason", "")).strip():
         raise SetupError(
             "the baseline changed without a new reason; use rag-gate accept-baseline --reason"
         )

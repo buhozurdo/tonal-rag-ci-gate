@@ -108,10 +108,10 @@ def test_a_new_baseline_with_a_new_reason_is_accepted():
     check_baseline_change(accepted("first"), accepted("second", answer=ABSTAINED))
 
 
-@pytest.mark.parametrize("reason", ["first", "", "  "])
+@pytest.mark.parametrize("reason", ["first", " first ", "", "  "])
 def test_a_new_baseline_without_its_own_reason_is_rejected(reason):
     with pytest.raises(SetupError, match="reason"):
-        check_baseline_change(accepted("first"), accepted(reason, answer=ABSTAINED))
+        check_baseline_change(accepted(" first "), accepted(reason, answer=ABSTAINED))
 
 
 def test_a_new_baseline_cannot_hide_a_dataset_edit_without_a_version_bump():
@@ -119,6 +119,9 @@ def test_a_new_baseline_cannot_hide_a_dataset_edit_without_a_version_bump():
     dataset = DATASET.model_copy(update={"cases": [edited, UNANSWERABLE]})
     with pytest.raises(SetupError, match="version"):
         check_baseline_change(accepted("first"), accepted("second", dataset))
+    renamed = dataset.model_copy(update={"name": "renamed"})
+    with pytest.raises(SetupError, match="version"):
+        check_baseline_change(accepted("first"), accepted("second", renamed))
     bumped = dataset.model_copy(update={"version": "1.1.0"})
     check_baseline_change(accepted("first"), accepted("second", bumped))
 
