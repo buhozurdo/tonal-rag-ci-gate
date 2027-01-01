@@ -37,6 +37,10 @@ def tonal(repo):
     return execute(repo, "tonal_harness.cli", "run", "--local", "--deterministic")
 
 
+def summary(repo):
+    return (repo / ".tonal" / "rag-summary.md").read_text(encoding="utf-8")
+
+
 def edit(path, old, new):
     text = path.read_text(encoding="utf-8")
     assert old in text
@@ -47,6 +51,7 @@ def test_exit_0_and_same_run_hash_when_nothing_changed(repo):
     first, second = tonal(repo), tonal(repo)
     assert first.returncode == 0, first.stdout + first.stderr
     assert first.stdout == second.stdout
+    assert "RAG gate: passed" in summary(repo)
 
 
 def test_exit_1_naming_degraded_cases_when_the_retriever_breaks(repo):
@@ -54,6 +59,7 @@ def test_exit_1_naming_degraded_cases_when_the_retriever_breaks(repo):
     result = tonal(repo)
     assert result.returncode == 1, result.stdout + result.stderr
     assert "direct-14" in result.stdout
+    assert "RAG gate: regression" in summary(repo) and "| direct-14 |" in summary(repo)
 
 
 def test_exit_2_when_the_dataset_changed_without_a_version_bump(repo):
@@ -68,6 +74,7 @@ def test_exit_2_when_the_pipeline_crashes(repo):
     result = tonal(repo)
     assert result.returncode == 2, result.stdout + result.stderr
     assert "boom" in result.stderr
+    assert "cannot verify" in summary(repo)
 
 
 def test_exit_2_when_installed_versions_differ_from_the_lockfile(repo):
@@ -87,6 +94,7 @@ def test_stale_results_are_never_reused(repo):
     assert tonal(repo).returncode == 0
     (repo / "eval" / "baseline.json").unlink()
     assert tonal(repo).returncode == 2
+    assert "cannot verify" in summary(repo) and "passed" not in summary(repo)
 
 
 def test_stale_results_are_never_reused_when_an_import_breaks(repo):
@@ -94,6 +102,15 @@ def test_stale_results_are_never_reused_when_an_import_breaks(repo):
     (repo / "rag_evaluation.py").write_text("raise ImportError('broken install')", encoding="utf-8")
     result = tonal(repo)
     assert result.returncode == 2, result.stdout + result.stderr
+
+
+def test_a_baseline_changed_by_hand_is_rejected_with_the_reason_in_the_summary(repo):
+    shutil.copy(repo / "eval" / "baseline.json", repo / "before.json")
+    assert execute(repo, "rag_gate", "check-baseline", "--against", "before.json").returncode == 0
+    edit(repo / "eval" / "baseline.json", '"mrr": 0.8033333333333332', '"mrr": 0.5')
+    result = execute(repo, "rag_gate", "check-baseline", "--against", "before.json")
+    assert result.returncode == 2
+    assert "reason" in summary(repo)
 
 
 def test_the_baseline_cannot_be_accepted_in_ci(repo):

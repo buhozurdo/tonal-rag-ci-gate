@@ -3,11 +3,10 @@
 **Your RAG got worse. Your tests didn't notice. This gate does.**
 
 A small, friendly example of a deterministic regression gate for RAG systems in CI: a golden dataset goes in, answers get scored against a committed
-baseline, and the gate fails when quality drops. Run it locally today; the workflow that blocks pull requests comes next. No API keys, no network, no LLM judge in the PR path — same input, same result, on your machine and in CI.
+baseline, and the check on the pull request fails when quality drops. No API keys, no network, no LLM judge in the PR path — same input, same result, on your machine and in CI.
 
-> 🚧 **Heads up:** this example is being built in the open. The pipeline, dataset
-> and local gate work today. Whatever this page says about CI and pull requests is
-> the design: those workflows do not exist yet (see
+> 🚧 **Heads up:** this example is being built in the open. The gate works today,
+> locally and on every pull request. The demo and the nightly run are still to come (see
 > [Where this is going](#where-this-is-going)). Star or watch the repo if you
 > want to follow along.
 
@@ -85,6 +84,14 @@ Did the scores change for a good reason? Accept them locally, commit the new bas
 rag-gate accept-baseline --reason "Why the new scores are acceptable"
 ```
 
+## On every pull request
+
+[`.github/workflows/rag-gate.yml`](.github/workflows/rag-gate.yml) runs the same command on every PR, with read-only permissions and no secrets, so it also works on PRs from forks. The job summary shows each metric next to its baseline and its floor, names the cases that got worse, and says why when the gate cannot verify.
+
+Before scoring, it compares the baseline with the one on the target branch. A new baseline needs a new reason, and a dataset edit needs a new version, even if the baseline was regenerated to match.
+
+A failed check only stops a merge if the branch requires it. In your repository, add `Quality gate` and `Tests` as required status checks for `main`.
+
 And because a gate you never see fail is just a decoration, the next milestone adds a demo script that deliberately breaks the retriever so you can watch the gate catch it and name the cases that degraded.
 
 ## The rules of this gate
@@ -104,7 +111,7 @@ Good first adaptations: your product docs as corpus, questions from real support
 
 - [x] Scaffolding: corpus snapshot, 30-case dataset, offline pipeline
 - [x] First run, thresholds calibrated from measured numbers, baseline committed
-- [ ] GitHub Actions workflow with a readable report summary on every PR
+- [x] GitHub Actions workflow with a readable report summary on every PR
 - [ ] The break-it demo, with real gate output in this README
 - [ ] Optional nightly live evaluation
 

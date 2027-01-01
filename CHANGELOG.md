@@ -2,6 +2,14 @@
 
 Versions follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- GitHub Actions workflow that runs the gate and the tests on every pull request, without secrets.
+- Job summary with scores, changes and degraded cases, also when the gate fails or cannot verify.
+- `rag-gate check-baseline`, which rejects a new baseline without its own reason, or one that hides a dataset edit without a version bump.
+
 ## [0.1.0] - 2027-01-01
 
 The gate runs locally, offline and without API keys.
