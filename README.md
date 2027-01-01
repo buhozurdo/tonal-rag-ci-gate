@@ -43,21 +43,46 @@ Exit codes are part of the deal: `0` pass, `1` real regression, `2` something is
 
 ## Try it
 
-The three libraries are already on PyPI if you want to play with the pieces:
-
-```bash
-pip install tonal-harness rag-evaluation-framework ai-rag-common-framework
-```
-
-The one-command run for this repo arrives with the scaffolding milestone. It will look like this — clone, run, green:
+You need Python 3.12 or newer. Clone, install the pinned versions in a virtual environment, run:
 
 ```bash
 git clone https://github.com/buhozurdo/tonal-rag-ci-gate
 cd tonal-rag-ci-gate
-tonal run --local --deterministic   # coming with the scaffolding
+python -m venv .venv
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
+pip install -r requirements.lock
+pip install --no-deps -e .
+tonal run --local --deterministic
 ```
 
-And because a gate you never see fail is just a decoration, there's a demo script that deliberately breaks the retriever so you can watch the gate catch it and name the cases that degraded.
+```text
+Quality Gates: PASSED
+  [PASS] recall@4: 0.8400 (delta +0.0000)
+  [PASS] mrr: 0.8033 (delta +0.0000)
+  [PASS] fact_recall: 0.6600 (delta +0.0000)
+  [PASS] abstention: 0.9333 (delta +0.0000)
+  [PASS] groundedness: 1.0000 (delta +0.0000)
+```
+
+Those scores are not flattering, and that's on purpose. The pipeline is BM25 search plus a generator that quotes sentences instead of calling an LLM, so it misses some questions. We kept the questions and committed the real numbers: a gate needs an honest baseline, not a perfect one.
+
+| Metric | What it asks |
+|---|---|
+| `recall@4` | Did the right sections come back? |
+| `mrr` | How high up was the first right one? |
+| `fact_recall` | Does the answer state the expected facts? |
+| `abstention` | Does it say "I don't know" exactly when it should? |
+| `groundedness` | Are the answer's words in the retrieved text? Lexical, and always 1 for a generator that only quotes. It earns its place when you plug in a real one. |
+
+Floors and allowed drops live in [`eval/gates.json`](eval/gates.json). A drop of up to 0.03 is tolerated, which is less than one case going from right to wrong.
+
+Did the scores change for a good reason? Accept them locally, commit the new baseline and explain it in the PR:
+
+```bash
+rag-gate accept-baseline --reason "Why the new scores are acceptable"
+```
+
+And because a gate you never see fail is just a decoration, the next milestone adds a demo script that deliberately breaks the retriever so you can watch the gate catch it and name the cases that degraded.
 
 ## A few rules we actually enforce
 
@@ -74,8 +99,8 @@ Good first adaptations: your product docs as corpus, questions from real support
 
 ## Where this is going
 
-- [ ] Scaffolding: corpus snapshot, 30-case dataset, offline pipeline
-- [ ] First run, thresholds calibrated from measured numbers, baseline committed
+- [x] Scaffolding: corpus snapshot, 30-case dataset, offline pipeline
+- [x] First run, thresholds calibrated from measured numbers, baseline committed
 - [ ] GitHub Actions workflow with a readable report summary on every PR
 - [ ] The break-it demo, with real gate output in this README
 - [ ] Optional nightly live evaluation
