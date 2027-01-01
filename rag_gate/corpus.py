@@ -10,7 +10,7 @@ from common_framework import Document
 from rag_gate.errors import SetupError
 
 _BADGE = re.compile(r"^\[?!\[")
-_FENCE = re.compile(r"^\s*(`{3,}|~{3,})(.*)$")
+_FENCE = re.compile(r"^ {0,3}(`{3,}(?!.*`)|~{3,})(.*)$")
 _HEADING = re.compile(r"^#{1,6}\s+(.+?)\s*$")
 
 
@@ -55,6 +55,8 @@ def load_corpus(corpus_dir: Path) -> list[Document]:
     """Load every document in ``manifest.json``, refusing files that differ from it."""
     try:
         manifest = json.loads((corpus_dir / "manifest.json").read_text(encoding="utf-8"))
+        if not manifest["documents"]:
+            raise SetupError("the corpus manifest lists no documents")
         documents = []
         for entry in manifest["documents"]:
             content = (corpus_dir / entry["path"]).read_bytes()
