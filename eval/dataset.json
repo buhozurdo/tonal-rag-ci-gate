@@ -1,0 +1,391 @@
+{
+  "name": "tonal-rag-ci-gate-golden",
+  "version": "1.0.0",
+  "description": "30 golden questions about the three projects in corpus/.",
+  "cases": [
+    {
+      "id": "direct-01",
+      "query": "What Python version does Tonal need?",
+      "expected_doc_ids": [
+        "tonal#requirements"
+      ],
+      "metadata": {
+        "kind": "direct",
+        "expected_facts": [
+          "Python 3.12 or newer"
+        ]
+      }
+    },
+    {
+      "id": "direct-02",
+      "query": "Which flag runs Tonal stages on the host instead of in containers?",
+      "expected_doc_ids": [
+        "tonal#3-validate-and-run"
+      ],
+      "metadata": {
+        "kind": "direct",
+        "expected_facts": [
+          "--local"
+        ]
+      }
+    },
+    {
+      "id": "direct-03",
+      "query": "What exit code does tonal return when the contract is bad?",
+      "expected_doc_ids": [
+        "tonal#3-validate-and-run"
+      ],
+      "metadata": {
+        "kind": "direct",
+        "expected_facts": [
+          "2 when the request is invalid"
+        ]
+      }
+    },
+    {
+      "id": "direct-04",
+      "query": "What happens when a contract contains unknown keys?",
+      "expected_doc_ids": [
+        "tonal#contract-reference-harnessyaml"
+      ],
+      "metadata": {
+        "kind": "direct",
+        "expected_facts": [
+          "Unknown keys are rejected"
+        ]
+      }
+    },
+    {
+      "id": "direct-05",
+      "query": "What is the default determinism seed in harness.yaml?",
+      "expected_doc_ids": [
+        "tonal#determinism"
+      ],
+      "metadata": {
+        "kind": "direct",
+        "expected_facts": [
+          "Exported as HARNESS_SEED. Default 0"
+        ]
+      }
+    },
+    {
+      "id": "direct-06",
+      "query": "Where does Tonal cache RAG evaluation scores?",
+      "expected_doc_ids": [
+        "tonal#rag-evaluation"
+      ],
+      "metadata": {
+        "kind": "direct",
+        "expected_facts": [
+          ".tonal/cache/rag-eval.json"
+        ]
+      }
+    },
+    {
+      "id": "direct-07",
+      "query": "What does the envcheck plugin check?",
+      "expected_doc_ids": [
+        "tonal#built-in-plugins"
+      ],
+      "metadata": {
+        "kind": "direct",
+        "expected_facts": [
+          "Fails when a listed environment variable is unset or empty"
+        ]
+      }
+    },
+    {
+      "id": "direct-08",
+      "query": "Which directories are left out of the RunHash code digest?",
+      "expected_doc_ids": [
+        "tonal#determinism-1"
+      ],
+      "metadata": {
+        "kind": "direct",
+        "expected_facts": [
+          ".pytest_cache"
+        ]
+      }
+    },
+    {
+      "id": "direct-09",
+      "query": "What does a missing metric do to the quality gate?",
+      "expected_doc_ids": [
+        "tonal#built-in-plugins"
+      ],
+      "metadata": {
+        "kind": "direct",
+        "expected_facts": [
+          "A missing metric fails"
+        ]
+      }
+    },
+    {
+      "id": "direct-10",
+      "query": "Which audit backend writes a hash-chained ledger?",
+      "expected_doc_ids": [
+        "tonal#optional-packages"
+      ],
+      "metadata": {
+        "kind": "direct",
+        "expected_facts": [
+          "hash-chained ledger"
+        ]
+      }
+    },
+    {
+      "id": "direct-11",
+      "query": "Which metrics score retrieval?",
+      "expected_doc_ids": [
+        "rag-eval#core-capabilities"
+      ],
+      "metadata": {
+        "kind": "direct",
+        "expected_facts": [
+          "Recall@K, Precision@K, MRR, and NDCG"
+        ]
+      }
+    },
+    {
+      "id": "direct-12",
+      "query": "What should a custom metric return to skip a case?",
+      "expected_doc_ids": [
+        "rag-eval#custom-metrics"
+      ],
+      "metadata": {
+        "kind": "direct",
+        "expected_facts": [
+          "None to skip a case"
+        ]
+      }
+    },
+    {
+      "id": "direct-13",
+      "query": "Which Claude model does AnthropicJudge use by default?",
+      "expected_doc_ids": [
+        "rag-eval#llm-judges"
+      ],
+      "metadata": {
+        "kind": "direct",
+        "expected_facts": [
+          "claude-haiku-5-5 by default"
+        ]
+      }
+    },
+    {
+      "id": "direct-14",
+      "query": "What happens to a report written by a newer, incompatible release?",
+      "expected_doc_ids": [
+        "rag-eval#saved-reports-and-baselines"
+      ],
+      "metadata": {
+        "kind": "direct",
+        "expected_facts": [
+          "rejected with a clear error"
+        ]
+      }
+    },
+    {
+      "id": "direct-15",
+      "query": "Can LLM judges disagree with human reviewers?",
+      "expected_doc_ids": [
+        "rag-eval#llm-judges"
+      ],
+      "metadata": {
+        "kind": "direct",
+        "expected_facts": [
+          "LLM judges are not deterministic"
+        ]
+      }
+    },
+    {
+      "id": "direct-16",
+      "query": "Which Python release does the AI RAG quickstart require?",
+      "expected_doc_ids": [
+        "ai-rag#quickstart"
+      ],
+      "metadata": {
+        "kind": "direct",
+        "expected_facts": [
+          "Python 3.11 or newer"
+        ]
+      }
+    },
+    {
+      "id": "direct-17",
+      "query": "Which vector store should I use for many concurrent writers?",
+      "expected_doc_ids": [
+        "ai-rag#production-readiness"
+      ],
+      "metadata": {
+        "kind": "direct",
+        "expected_facts": [
+          "use PostgresVectorStore"
+        ]
+      }
+    },
+    {
+      "id": "direct-18",
+      "query": "Which command checks my settings, API keys and optional dependencies?",
+      "expected_doc_ids": [
+        "ai-rag#then-connect-a-real-model"
+      ],
+      "metadata": {
+        "kind": "direct",
+        "expected_facts": [
+          "Run ai-rag doctor"
+        ]
+      }
+    },
+    {
+      "id": "multi-01",
+      "query": "Which Python version is required by Tonal, and which by the AI RAG quickstart?",
+      "expected_doc_ids": [
+        "tonal#requirements",
+        "ai-rag#quickstart"
+      ],
+      "metadata": {
+        "kind": "multi",
+        "expected_facts": [
+          "Python 3.12 or newer",
+          "Python 3.11 or newer"
+        ]
+      }
+    },
+    {
+      "id": "multi-02",
+      "query": "Which metrics need a reference_answer, and which field records the version of a saved report?",
+      "expected_doc_ids": [
+        "rag-eval#core-capabilities",
+        "rag-eval#saved-reports-and-baselines"
+      ],
+      "metadata": {
+        "kind": "multi",
+        "expected_facts": [
+          "Answer Correctness, Context Precision, and Context Recall",
+          "schema_version"
+        ]
+      }
+    },
+    {
+      "id": "multi-03",
+      "query": "What is the default environment runner, and can the local runner isolate the network?",
+      "expected_doc_ids": [
+        "tonal#environment",
+        "tonal#what-it-does-today"
+      ],
+      "metadata": {
+        "kind": "multi",
+        "expected_facts": [
+          "container (default) or local",
+          "The local runner cannot isolate the network"
+        ]
+      }
+    },
+    {
+      "id": "multi-04",
+      "query": "Are Tonal's lexical scores an LLM judgment, and are LLM judges deterministic?",
+      "expected_doc_ids": [
+        "tonal#rag-evaluation",
+        "rag-eval#llm-judges"
+      ],
+      "metadata": {
+        "kind": "multi",
+        "expected_facts": [
+          "They are not an LLM judgment of answer quality",
+          "LLM judges are not deterministic"
+        ]
+      }
+    },
+    {
+      "id": "multi-05",
+      "query": "Is the mock embedder meant for production, and which store suits single-node services?",
+      "expected_doc_ids": [
+        "ai-rag#quickstart",
+        "ai-rag#production-readiness"
+      ],
+      "metadata": {
+        "kind": "multi",
+        "expected_facts": [
+          "The mock embedder is for demos and tests only",
+          "SQLiteVectorStore suits single-node services"
+        ]
+      }
+    },
+    {
+      "id": "multi-06",
+      "query": "What does audit-log append, and which extra installs tezca?",
+      "expected_doc_ids": [
+        "tonal#logging",
+        "tonal#optional-packages"
+      ],
+      "metadata": {
+        "kind": "multi",
+        "expected_facts": [
+          "appends one record per run",
+          "logging.audit_backend: tezca"
+        ]
+      }
+    },
+    {
+      "id": "multi-07",
+      "query": "Under which license is the AI RAG framework released, and what are its core dependencies?",
+      "expected_doc_ids": [
+        "ai-rag#license",
+        "ai-rag#why-this-framework"
+      ],
+      "metadata": {
+        "kind": "multi",
+        "expected_facts": [
+          "Released under the MIT License",
+          "pydantic, pydantic-settings, httpx and typing-extensions"
+        ]
+      }
+    },
+    {
+      "id": "unanswerable-01",
+      "query": "How much does the enterprise support plan cost per month?",
+      "expected_doc_ids": [],
+      "metadata": {
+        "kind": "unanswerable",
+        "expected_facts": []
+      }
+    },
+    {
+      "id": "unanswerable-02",
+      "query": "Which Kubernetes version does the Tonal Helm chart support?",
+      "expected_doc_ids": [],
+      "metadata": {
+        "kind": "unanswerable",
+        "expected_facts": []
+      }
+    },
+    {
+      "id": "unanswerable-03",
+      "query": "Can the evaluator score Japanese audio transcripts?",
+      "expected_doc_ids": [],
+      "metadata": {
+        "kind": "unanswerable",
+        "expected_facts": []
+      }
+    },
+    {
+      "id": "unanswerable-04",
+      "query": "Who is the maintainer on call during weekends?",
+      "expected_doc_ids": [],
+      "metadata": {
+        "kind": "unanswerable",
+        "expected_facts": []
+      }
+    },
+    {
+      "id": "unanswerable-05",
+      "query": "How much GPU memory is needed to fine-tune the embedding model?",
+      "expected_doc_ids": [],
+      "metadata": {
+        "kind": "unanswerable",
+        "expected_facts": []
+      }
+    }
+  ]
+}

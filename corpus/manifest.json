@@ -1,0 +1,32 @@
+{
+  "license": "MIT, Copyright (c) 2026 Buho Zurdo",
+  "documents": [
+    {
+      "id": "ai-rag",
+      "path": "ai-rag.md",
+      "repository": "https://github.com/buhozurdo/ai-rag-common-framework",
+      "source_path": "README.md",
+      "tag": "v0.27.1",
+      "commit": "709d517a1954e3ac33cdb6a43a9baf2f6530cd7e",
+      "sha256": "5debb42dd517d7061fa6d3ff780d968cd42edf532f57b1a7591b8c6e0ea83743"
+    },
+    {
+      "id": "rag-eval",
+      "path": "rag-eval.md",
+      "repository": "https://github.com/buhozurdo/rag-evaluation-framework",
+      "source_path": "README.md",
+      "tag": "v0.4.0",
+      "commit": "5f76ce985d5e33bcb605ecaab837a7d31d3d12ec",
+      "sha256": "49724b9bad859ccec113bb6fe5edf7a401aed0522640cbc8bd38682010117a48"
+    },
+    {
+      "id": "tonal",
+      "path": "tonal.md",
+      "repository": "https://github.com/buhozurdo/tonal-harness",
+      "source_path": "README.md",
+      "tag": "v0.2.1",
+      "commit": "e1471df405266d50797a32e5b44bffaf434adb54671d9c0a9b51eed6c00453f4",
+      "sha256": "582b5d2eda187500a0b4e7e1f517497fb549cbb47fe2b65236c79dd23de4c550"
+    }
+  ]
+}
