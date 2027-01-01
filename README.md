@@ -1,1 +1,91 @@
 # tonal-rag-ci-gate
+
+**Your RAG got worse. Your tests didn't notice. This gate does.**
+
+A small, friendly example of a deterministic regression gate for RAG systems in CI: a golden dataset goes in, answers get scored against a committed
+baseline, and the pull request is blocked when quality drops. No API keys, no network, no LLM judge in the PR path — same input, same result, on your machine and in CI.
+
+> 🚧 **Heads up:** this example is being built in the open. The design below is
+> final; the pipeline, dataset and workflows are landing step by step (see
+> [Where this is going](#where-this-is-going)). Star or watch the repo if you
+> want to follow along.
+
+## The problem, in 30 seconds
+
+You tweak a prompt. Or the chunk size. Or you swap the embedding model. Every unit test passes, you merge, and two weeks later someone notices the answers got vaguer, or started inventing things. RAG quality regresses silently — that's the whole problem this repo exists to catch.
+
+The fix is boring in the best way: keep a small set of questions with known good answers in the repo, score your pipeline against them on every PR, and fail the build when the score drops below a floor you agreed on, or regresses more than a little versus the last accepted baseline.
+
+## What you'll see here
+
+Three small open-source projects, each doing one job:
+
+| Piece | What it does here |
+|---|---|
+| [`ai-rag-common-framework`](https://github.com/buhozurdo/ai-rag-common-framework) | The RAG pipeline under test: indexes the corpus, retrieves context, answers |
+| [`rag-evaluation-framework`](https://github.com/buhozurdo/rag-evaluation-framework) | The judge: scores each answer, compares against the baseline, applies the gates |
+| [`tonal-harness`](https://github.com/buhozurdo/tonal-harness) | The conductor: reads one `harness.yaml` contract, runs the checks deterministically, returns an exit code CI understands |
+
+The corpus is the documentation of those same three projects, so the example explains itself. The dataset mixes direct questions, questions that need two
+fragments combined, and a few the corpus simply can't answer — because a good RAG should say "I don't know" instead of making something up, and we measure that too.
+
+```mermaid
+flowchart LR
+    Q[30 golden questions] --> R[ai-rag answers]
+    R --> E[rag-eval scores<br/>vs baseline]
+    E --> T[tonal-harness<br/>applies the contract]
+    T -->|exit 0| OK[✅ merge]
+    T -->|exit 1| NO[🛑 regression, PR blocked]
+    T -->|exit 2| FIX[⚠️ can't verify, fix your inputs]
+```
+
+Exit codes are part of the deal: `0` pass, `1` real regression, `2` something is off with the setup itself (wrong dataset version, broken config). A gate that can't tell those apart isn't much of a gate.
+
+## Try it
+
+The three libraries are already on PyPI if you want to play with the pieces:
+
+```bash
+pip install tonal-harness rag-evaluation-framework ai-rag-common-framework
+```
+
+The one-command run for this repo arrives with the scaffolding milestone. It will look like this — clone, run, green:
+
+```bash
+git clone https://github.com/buhozurdo/tonal-rag-ci-gate
+cd tonal-rag-ci-gate
+tonal run --local --deterministic   # coming with the scaffolding
+```
+
+And because a gate you never see fail is just a decoration, there's a demo script that deliberately breaks the retriever so you can watch the gate catch it and name the cases that degraded.
+
+## A few rules we actually enforce
+
+- **The baseline only moves in a reviewed PR.** CI never regenerates it. If the numbers changed, a human explains why the new ones are acceptable.
+- **Dataset changes bump the version.** Comparing against a baseline from a different dataset is rejected, not silently averaged away.
+- **PR checks stay offline and fast.** Pinned versions, fixed seed, in-memory store, target under 3 minutes. A slow gate gets disabled; a disabled gate catches nothing.
+- **Live judging happens on a schedule, not on every PR.** An optional nightly run can use a real model as judge and open an issue if quality drifts. The PR gate uses a deterministic scorer — less semantic depth, but reproducible, free, and honest about the trade-off.
+
+## Make it yours
+
+You don't need our pipeline to use the pattern. Keep a golden dataset and a baseline in your repo, score offline on every PR, judge live on a schedule, and write down in one contract what "quality didn't regress" means for your team. Swap in your own retriever and generator; the evaluator and the harness only care whether the answers got worse.
+
+Good first adaptations: your product docs as corpus, questions from real support tickets (anonymized!), and thresholds calibrated from your first honest run — not copied from ours.
+
+## Where this is going
+
+- [ ] Scaffolding: corpus snapshot, 30-case dataset, offline pipeline
+- [ ] First run, thresholds calibrated from measured numbers, baseline committed
+- [ ] GitHub Actions workflow with a readable report summary on every PR
+- [ ] The break-it demo, with real gate output in this README
+- [ ] Optional nightly live evaluation
+
+Issues and ideas are welcome, especially nasty golden questions: the cases where your RAG confidently invents an answer are exactly the ones that belong in a dataset like this.
+
+## License
+
+Apache License 2.0 — see [LICENSE](LICENSE). Use it, fork it, adapt it.
+
+---
+
+Built by [Búho Zurdo](https://github.com/buhozurdo) — deterministic, evaluable and auditable AI systems, with a soft spot for regulated industries.
