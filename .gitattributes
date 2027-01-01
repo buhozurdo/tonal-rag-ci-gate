@@ -1,0 +1,2 @@
+# The corpus and eval files are hashed, so their bytes must not change per platform.
+* text=auto eol=lf
