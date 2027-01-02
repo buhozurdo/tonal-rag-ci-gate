@@ -182,7 +182,7 @@ Some of our tests check our corpus and our retriever, so they fail after these c
 | `tests/test_dataset.py` | Change the expected number of questions of each kind. Keep the other test: it checks that every expected fact is in your corpus |
 | `tests/test_corpus.py` | Change the file names, and remove the test about where each document came from unless you record that too |
 | `tests/test_evaluation.py` | Change `recall@4` to your `TOP_K` |
-| `tests/test_gate_end_to_end.py` and `demo.py` | They break our pipeline by replacing lines of its code. Point them at lines of yours |
+| `tests/test_gate_end_to_end.py` and `demo.py` | They edit our pipeline, one of our questions and our baseline by replacing exact text, and the tests expect `recall@4` and cases such as `direct-14` and `multi-02`. Use text, metrics and case ids of yours |
 | `tests/test_adapting_guide.py` | Delete it together with this guide |
 
-Then open a pull request. The first one replaces our baseline with yours, and the job summary will list the files of the gate that changed. That is expected: review them, and make `Quality gate` and `Tests` required checks for `main`.
+Run the whole suite with `pytest` until it passes, then open a pull request. The first one replaces our baseline with yours, and the job summary will list the files of the gate that changed. That is expected: review them, and make `Quality gate` and `Tests` required checks for `main`.

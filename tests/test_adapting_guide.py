@@ -10,7 +10,8 @@ GUIDE = ROOT / "docs" / "adapting.md"
 
 def test_following_the_guide_gives_a_gate_that_passes_and_catches_a_regression(repo):  # noqa: F811
     shutil.copy(repo / "eval" / "baseline.json", repo / "old-baseline.json")
-    (repo / "corpus" / "tonal.md").unlink()
+    for path in (repo / "corpus").glob("*.md"):
+        path.unlink()
 
     files = re.findall(r"^`([\w/.]+)`:\n\n```\w+\n(.*?)^```$", GUIDE.read_text(encoding="utf-8"), re.M | re.S)
     assert [name for name, _ in files] == [
