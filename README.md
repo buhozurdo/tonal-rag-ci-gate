@@ -43,7 +43,7 @@ Exit codes are part of the deal: `0` pass, `1` real regression, `2` something is
 
 ## Try it
 
-You need Python 3.12 or newer. Clone, install the pinned versions in a virtual environment, run:
+You need Python 3.12 or newer. CI runs the tests on Linux and Windows with Python 3.12, 3.13 and 3.14, and the scores must be identical on all of them. Clone, install the pinned versions in a virtual environment, run:
 
 ```bash
 git clone https://github.com/buhozurdo/tonal-rag-ci-gate

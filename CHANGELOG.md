@@ -2,6 +2,12 @@
 
 Versions follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- CI runs the tests on Linux and Windows with Python 3.12 to 3.14, and fails if any combination gets different scores.
+
 ## [0.2.0] - 2027-01-01
 
 The gate runs on every pull request, and a demo shows it catching a regression.
