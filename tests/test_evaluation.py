@@ -5,7 +5,7 @@ import pytest
 from rag_evaluation import DatasetCase, EvaluationReport, GoldenDataset
 
 from rag_gate.errors import SetupError
-from rag_gate.evaluation import compare, evaluate, load_gates
+from rag_gate.evaluation import check_baseline_change, compare, evaluate, load_gates
 from rag_gate.pipeline import NO_ANSWER, Answer
 
 ANSWERABLE = DatasetCase(
@@ -92,6 +92,38 @@ def test_editing_the_dataset_without_a_version_bump_is_rejected(tmp_path):
     edited = DATASET.model_copy(update={"cases": [ANSWERABLE]})
     with pytest.raises(SetupError, match="version"):
         compare(run({"What color?": GOOD}, edited), perfect(), gates(tmp_path, {"metric": "mrr", "min_score": 0.1}))
+
+
+def accepted(reason, dataset=DATASET, answer=GOOD) -> EvaluationReport:
+    report = run({"What color?": answer, "Who?": ABSTAINED}, dataset)
+    report.metadata["reason"] = reason
+    return report
+
+
+def test_an_untouched_baseline_needs_no_new_reason():
+    check_baseline_change(accepted("first"), accepted("first"))
+
+
+def test_a_new_baseline_with_a_new_reason_is_accepted():
+    check_baseline_change(accepted("first"), accepted("second", answer=ABSTAINED))
+
+
+@pytest.mark.parametrize("reason", ["first", " first ", "", "  ", None, True])
+def test_a_new_baseline_without_its_own_reason_is_rejected(reason):
+    with pytest.raises(SetupError, match="reason"):
+        check_baseline_change(accepted(" first "), accepted(reason, answer=ABSTAINED))
+
+
+def test_a_new_baseline_cannot_hide_a_dataset_edit_without_a_version_bump():
+    edited = ANSWERABLE.model_copy(update={"metadata": {"kind": "direct", "expected_facts": ["painted green"]}})
+    dataset = DATASET.model_copy(update={"cases": [edited, UNANSWERABLE]})
+    with pytest.raises(SetupError, match="version"):
+        check_baseline_change(accepted("first"), accepted("second", dataset))
+    renamed = dataset.model_copy(update={"name": "renamed"})
+    with pytest.raises(SetupError, match="version"):
+        check_baseline_change(accepted("first"), accepted("second", renamed))
+    bumped = dataset.model_copy(update={"version": "1.1.0"})
+    check_baseline_change(accepted("first"), accepted("second", bumped))
 
 
 def test_a_gate_on_an_unknown_metric_is_a_setup_error(tmp_path):

@@ -1,0 +1,78 @@
+name: RAG gate
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  gate:
+    name: Quality gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 3 # A slow gate gets disabled.
+    env:
+      # A pull request is checked out as a merge commit, and its first parent is the target branch.
+      BEFORE: ${{ github.event_name == 'push' && github.event.before || 'HEAD^1' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # The baseline check needs the branch as it was before the change.
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: requirements*.lock
+      - name: Install the locked versions
+        run: |
+          pip install --require-hashes -r requirements.lock -r requirements-dev.lock
+          pip install --no-deps --no-build-isolation -e .
+      - name: Check that a new baseline is explained
+        run: |
+          # After a force-push, no branch holds the previous tip any more.
+          git cat-file -e "$BEFORE" 2>/dev/null || git fetch --quiet origin "$BEFORE"
+          git show "$BEFORE:eval/baseline.json" > "$RUNNER_TEMP/baseline.json"
+          rag-gate check-baseline --against "$RUNNER_TEMP/baseline.json"
+      - name: Run the gate
+        run: tonal run --local --deterministic
+      - name: Write the summary
+        if: always()
+        run: |
+          cat .tonal/rag-summary.md >> "$GITHUB_STEP_SUMMARY" ||
+            echo "The gate stopped before scoring. The log says why." >> "$GITHUB_STEP_SUMMARY"
+      - name: Point out changes to the gate itself
+        if: always()
+        run: |
+          changed=$(git diff --name-only "$BEFORE" HEAD -- .github eval harness.yaml pyproject.toml rag_gate 'requirements*.lock')
+          if [ -n "$changed" ]; then
+            {
+              printf '\n**This change touches the gate itself, so a pass is not independent proof. Review these files:**\n\n'
+              printf '%s\n' "$changed" | sed 's/^/- /'
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+  tests:
+    name: Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: requirements*.lock
+      - name: Install the locked versions
+        run: |
+          pip install --require-hashes -r requirements.lock -r requirements-dev.lock
+          pip install --no-deps --no-build-isolation -e .
+      - run: pytest

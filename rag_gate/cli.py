@@ -1,4 +1,4 @@
-"""Command line: ``rag-gate evaluate`` and ``rag-gate accept-baseline``.
+"""Command line: ``rag-gate evaluate``, ``accept-baseline`` and ``check-baseline``.
 
 Exit codes: 0 pass, 1 regression, 2 the setup is wrong and nothing can be verified.
 """
@@ -24,6 +24,7 @@ LOCKFILE = Path("requirements.lock")
 # tonal leaves .tonal/ out of the RunHash, so writing results there does not change it.
 REPORT = Path(".tonal/rag-report.json")
 METRICS = Path(".tonal/rag-metrics.json")
+SUMMARY = Path(".tonal/rag-summary.md")
 
 
 def _check_installed_versions() -> None:
@@ -53,11 +54,14 @@ def _run():
 def _evaluate() -> int:
     # First of all, before anything can fail: old results must never pass for new ones.
     METRICS.unlink(missing_ok=True)
+    SUMMARY.unlink(missing_ok=True)
 
     from rag_gate.evaluation import compare, load_baseline, load_gates
+    from rag_gate.summary import render_verdict
 
     report = _run()
-    verdict = compare(report, load_baseline(BASELINE), load_gates(GATES))
+    gates = load_gates(GATES)
+    verdict = compare(report, load_baseline(BASELINE), gates)
 
     print(verdict.gates.summary_text())
     if verdict.degraded:
@@ -67,6 +71,7 @@ def _evaluate() -> int:
 
     METRICS.parent.mkdir(exist_ok=True)
     report.to_json(REPORT)
+    SUMMARY.write_text(render_verdict(verdict, gates), encoding="utf-8", newline="\n")
     failed = sum(not gate.passed for gate in verdict.gates.gates)
     METRICS.write_text(json.dumps({"gates": {"failed": failed}}), encoding="utf-8")
     return 1 if failed else 0
@@ -84,6 +89,25 @@ def _accept_baseline(reason: str) -> int:
     return 0
 
 
+def _check_baseline(against: Path) -> int:
+    from rag_gate.evaluation import check_baseline_change, load_baseline
+
+    after = load_baseline(BASELINE)
+    check_baseline_change(load_baseline(against), after)
+    print(f"Baseline accepted. Its reason: {after.metadata.get('reason')}")
+    return 0
+
+
+def _cannot_verify(message: str) -> int:
+    print(f"Cannot verify: {message}", file=sys.stderr)
+    try:
+        SUMMARY.parent.mkdir(exist_ok=True)
+        SUMMARY.write_text(f"### ⚠️ RAG gate: cannot verify\n\n{message}\n", encoding="utf-8", newline="\n")
+    except OSError as exc:
+        print(f"Could not write {SUMMARY}: {exc}", file=sys.stderr)
+    return 2
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(prog="rag-gate", description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
@@ -95,19 +119,21 @@ def main() -> int:
     )
     accept_parser = commands.add_parser("accept-baseline", help="make the current scores the baseline")
     accept_parser.add_argument("--reason", required=True, help="why the new scores are acceptable")
+    check_parser = commands.add_parser(
+        "check-baseline", help="check that a changed baseline has a reason and hides no dataset edit"
+    )
+    check_parser.add_argument("--against", type=Path, required=True, help="the baseline before the change")
     args = parser.parse_args()
 
     try:
         if args.command == "accept-baseline":
             return _accept_baseline(args.reason)
-        code = _evaluate()
+        code = _check_baseline(args.against) if args.command == "check-baseline" else _evaluate()
     except SetupError as exc:
-        print(f"Cannot verify: {exc}", file=sys.stderr)
-        code = 2
+        code = _cannot_verify(str(exc))
     except Exception:  # A crash says nothing about quality, so it is not a regression.
         traceback.print_exc()
-        print("Cannot verify: the evaluation crashed", file=sys.stderr)
-        code = 2
+        code = _cannot_verify("the evaluation crashed; the log has the details")
     if code == 2 and METRICS.exists():
         return code  # Old results could not be deleted, so the next stage must not run.
     return 0 if getattr(args, "under_harness", False) else code
