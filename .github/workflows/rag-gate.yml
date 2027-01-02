@@ -109,7 +109,9 @@ jobs:
       - name: Check that every combination got the same scores
         run: |
           for report in scores/*/rag-report.json; do
-            echo "$(jq -S '{summary, cases}' "$report" | sha256sum | cut -c1-16) $report"
-          done | tee sums.txt
+            # Stops here if a report cannot be read or has no cases.
+            jq -eS 'select(.cases | length > 0) | {summary, cases}' "$report" > "$report.scores"
+          done
+          sha256sum scores/*/*.scores | tee sums.txt
           test "$(wc -l < sums.txt)" -eq 6
           test "$(cut -d' ' -f1 sums.txt | sort -u | wc -l)" -eq 1
