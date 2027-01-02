@@ -64,7 +64,7 @@ Quality Gates: PASSED
   [PASS] groundedness: 1.0000 (delta +0.0000)
 ```
 
-To run the tests too, add pytest with `pip install -e ".[dev]"` and run `pytest`. It is not in the lockfile, which only pins what the gate needs.
+To run the tests too, install `requirements-dev.lock` the same way and run `pytest`.
 
 Those scores are not flattering, and that's on purpose. The pipeline is BM25 search plus a generator that quotes sentences instead of calling an LLM, so it misses some questions. We kept the questions and committed the real numbers: a gate needs an honest baseline, not a perfect one.
 
@@ -91,6 +91,8 @@ rag-gate accept-baseline --reason "Why the new scores are acceptable"
 Before scoring, it compares the baseline with the one on the target branch. A new baseline needs a new reason, and a dataset edit needs a new version, even if the baseline was regenerated to match.
 
 A failed check only stops a merge if the branch requires it. In your repository, add `Quality gate` and `Tests` as required status checks for `main`.
+
+One limit to know about: the check runs the code, thresholds and workflow of the pull request itself, so a PR that loosens the gate is judged by the looser gate. The job summary lists those files when they change, and a person has to review them. If you accept PRs from people you don't trust, also require an approval for them, for example with a `CODEOWNERS` file.
 
 And because a gate you never see fail is just a decoration, the next milestone adds a demo script that deliberately breaks the retriever so you can watch the gate catch it and name the cases that degraded.
 
