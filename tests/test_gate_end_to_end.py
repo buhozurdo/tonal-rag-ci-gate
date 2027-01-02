@@ -62,6 +62,24 @@ def test_exit_1_naming_degraded_cases_when_the_retriever_breaks(repo):
     assert "RAG gate: regression" in summary(repo) and "| direct-14 |" in summary(repo)
 
 
+def test_the_demo_shows_the_gate_catching_a_regression_and_leaves_the_repo_alone(repo):
+    shutil.copy(ROOT / "demo.py", repo)
+    before = {p: p.read_bytes() for p in repo.rglob("*") if p.is_file()}
+    result = execute(repo, "demo")
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert "[FAIL] recall@4" in result.stdout and "multi-02" in result.stdout
+    assert "exit code 1" in result.stdout
+    after = {p: p.read_bytes() for p in repo.rglob("*") if p.is_file() and "__pycache__" not in p.parts}
+    assert after == before
+
+
+def test_the_demo_fails_when_the_gate_does_not_catch_the_change(repo):
+    shutil.copy(ROOT / "demo.py", repo)
+    gates = [{"metric": "groundedness", "min_score": 0.95}]
+    (repo / "eval" / "gates.json").write_text(json.dumps(gates), encoding="utf-8")
+    assert execute(repo, "demo").returncode == 1
+
+
 def test_exit_2_when_the_dataset_changed_without_a_version_bump(repo):
     edit(repo / "eval" / "dataset.json", "What Python version does Tonal need?", "Which Python does Tonal need?")
     result = tonal(repo)

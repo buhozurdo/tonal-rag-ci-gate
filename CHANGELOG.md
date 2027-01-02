@@ -6,6 +6,7 @@ Versions follow [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- `demo.py`, which breaks the retriever in a temporary copy so you can watch the gate catch it.
 - GitHub Actions workflow that runs the gate and the tests on every pull request, without secrets.
 - Job summary with scores, changes and degraded cases, also when the gate fails or cannot verify.
 - Warning in the job summary when a change touches the gate itself.

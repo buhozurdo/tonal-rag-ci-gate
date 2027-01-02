@@ -6,7 +6,7 @@ A small, friendly example of a deterministic regression gate for RAG systems in 
 baseline, and the check on the pull request fails when quality drops. No API keys, no network, no LLM judge in the PR path — same input, same result, on your machine and in CI.
 
 > 🚧 **Heads up:** this example is being built in the open. The gate works today,
-> locally and on every pull request. The demo and the nightly run are still to come (see
+> locally and on every pull request. The optional nightly run is still to come (see
 > [Where this is going](#where-this-is-going)). Star or watch the repo if you
 > want to follow along.
 
@@ -84,6 +84,39 @@ Did the scores change for a good reason? Accept them locally, commit the new bas
 rag-gate accept-baseline --reason "Why the new scores are acceptable"
 ```
 
+## Watch it fail
+
+A gate you never see fail is just a decoration, so break it on purpose:
+
+```bash
+python demo.py
+```
+
+The demo copies the repo to a temporary folder, makes the chunks smaller there and runs the gate on the copy. Your files stay as they are. This is the real output, with some of the degraded cases left out:
+
+```text
+Before the change, the gate passes.
+Now someone makes the chunks smaller: chunk_size=1200 becomes chunk_size=200.
+
+Quality Gates: FAILED
+  [FAIL] recall@4: 0.7600 (delta -0.0800) -> Score 0.7600 is below minimum threshold 0.8000.; Regression -0.0800 exceeds allowed drop -0.0300.
+  [PASS] mrr: 0.7933 (delta -0.0100)
+  [PASS] fact_recall: 0.6800 (delta +0.0200)
+  [FAIL] abstention: 0.9000 (delta -0.0333) -> Regression -0.0333 exceeds allowed drop -0.0300.
+  [PASS] groundedness: 1.0000 (delta +0.0000)
+Degraded cases:
+  direct-02: recall@4 1.0000 -> 0.0000
+  ...
+  multi-02: fact_recall 1.0000 -> 0.0000
+  multi-02: abstention 1.0000 -> 0.0000
+  ...
+Result: failed
+
+The gate returned exit code 1: caught.
+```
+
+It looks like a harmless tweak, and `fact_recall` even goes up. But the right sections stop coming back for several questions, and the gate names them.
+
 ## On every pull request
 
 [`.github/workflows/rag-gate.yml`](.github/workflows/rag-gate.yml) runs the same command on every PR, with read-only permissions and no secrets, so it also works on PRs from forks. The job summary shows each metric next to its baseline and its floor, names the cases that got worse, and says why when the gate cannot verify.
@@ -93,8 +126,6 @@ Before scoring, it compares the baseline with the one on the target branch. A ne
 A failed check only stops a merge if the branch requires it. In your repository, add `Quality gate` and `Tests` as required status checks for `main`.
 
 One limit to know about: the check runs the code, thresholds and workflow of the pull request itself, so a PR that loosens the gate is judged by the looser gate. The job summary lists those files when they change, and a person has to review them. If you accept PRs from people you don't trust, also require an approval for them, for example with a `CODEOWNERS` file.
-
-And because a gate you never see fail is just a decoration, the next milestone adds a demo script that deliberately breaks the retriever so you can watch the gate catch it and name the cases that degraded.
 
 ## The rules of this gate
 
@@ -114,7 +145,7 @@ Good first adaptations: your product docs as corpus, questions from real support
 - [x] Scaffolding: corpus snapshot, 30-case dataset, offline pipeline
 - [x] First run, thresholds calibrated from measured numbers, baseline committed
 - [x] GitHub Actions workflow with a readable report summary on every PR
-- [ ] The break-it demo, with real gate output in this README
+- [x] The break-it demo, with real gate output in this README
 - [ ] Optional nightly live evaluation
 
 Issues and ideas are welcome, especially nasty golden questions: the cases where your RAG confidently invents an answer are exactly the ones that belong in a dataset like this.
