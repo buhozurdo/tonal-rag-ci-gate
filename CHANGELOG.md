@@ -7,6 +7,7 @@ Versions follow [Semantic Versioning](https://semver.org/).
 ### Added
 
 - CI runs the tests on Linux and Windows with Python 3.12 to 3.14, and fails if any combination gets different scores.
+- A guide to adapt the gate to another RAG. A test follows its steps with the code printed in it.
 
 ## [0.2.0] - 2027-01-01
 
