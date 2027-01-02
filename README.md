@@ -138,6 +138,8 @@ One limit to know about: the check runs the code, thresholds and workflow of the
 
 You don't need our pipeline to use the pattern. Keep a golden dataset and a baseline in your repo, score offline on every PR, judge live on a schedule, and write down in one contract what "quality didn't regress" means for your team. Swap in your own retriever and generator; the evaluator and the harness only care whether the answers got worse.
 
+The [adaptation guide](docs/adapting.md) does it step by step with a small example: corpus, questions, retriever, thresholds and tests.
+
 Good first adaptations: your product docs as corpus, questions from real support tickets (anonymized!), and thresholds calibrated from your first honest run — not copied from ours.
 
 ## Where this is going
