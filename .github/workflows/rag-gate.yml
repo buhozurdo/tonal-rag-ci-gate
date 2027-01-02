@@ -58,17 +58,22 @@ jobs:
             } >> "$GITHUB_STEP_SUMMARY"
           fi
 
-  tests:
-    name: Tests
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
+  compatibility:
+    name: ${{ matrix.os }}, Python ${{ matrix.python }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python: ["3.12", "3.13", "3.14"]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          python-version: "3.13"
+          python-version: ${{ matrix.python }}
           cache: pip
           cache-dependency-path: requirements*.lock
       - name: Install the locked versions
@@ -76,3 +81,37 @@ jobs:
           pip install --require-hashes -r requirements.lock -r requirements-dev.lock
           pip install --no-deps --no-build-isolation -e .
       - run: pytest
+      - name: Score the pipeline
+        run: rag-gate evaluate --under-harness # The Quality gate job decides; this one only measures.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: scores-${{ matrix.os }}-${{ matrix.python }}
+          path: .tonal/rag-report.json
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 1
+
+  tests:
+    name: Tests
+    needs: compatibility
+    if: always() # A skipped job would count as a pass for a required check.
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check that every combination passed
+        env:
+          RESULT: ${{ needs.compatibility.result }}
+        run: test "$RESULT" = success
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: scores-*
+          path: scores
+      - name: Check that every combination got the same scores
+        run: |
+          for report in scores/*/rag-report.json; do
+            # Stops here if a report cannot be read or has no cases.
+            jq -eS 'select(.cases | length > 0) | {summary, cases}' "$report" > "$report.scores"
+          done
+          sha256sum scores/*/*.scores | tee sums.txt
+          test "$(wc -l < sums.txt)" -eq 6
+          test "$(cut -d' ' -f1 sums.txt | sort -u | wc -l)" -eq 1
