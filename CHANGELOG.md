@@ -2,7 +2,9 @@
 
 Versions follow [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [0.2.0] - 2027-01-01
+
+The gate runs on every pull request, and a demo shows it catching a regression.
 
 ### Added
 
