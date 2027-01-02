@@ -36,6 +36,8 @@ jobs:
           pip install --no-deps --no-build-isolation -e .
       - name: Check that a new baseline is explained
         run: |
+          # After a force-push, no branch holds the previous tip any more.
+          git cat-file -e "$BEFORE" 2>/dev/null || git fetch --quiet origin "$BEFORE"
           git show "$BEFORE:eval/baseline.json" > "$RUNNER_TEMP/baseline.json"
           rag-gate check-baseline --against "$RUNNER_TEMP/baseline.json"
       - name: Run the gate
@@ -48,7 +50,7 @@ jobs:
       - name: Point out changes to the gate itself
         if: always()
         run: |
-          changed=$(git diff --name-only "$BEFORE" HEAD -- .github eval harness.yaml rag_gate 'requirements*.lock')
+          changed=$(git diff --name-only "$BEFORE" HEAD -- .github eval harness.yaml pyproject.toml rag_gate 'requirements*.lock')
           if [ -n "$changed" ]; then
             {
               printf '\n**This change touches the gate itself, so a pass is not independent proof. Review these files:**\n\n'

@@ -150,7 +150,8 @@ def check_baseline_change(before: EvaluationReport, after: EvaluationReport) -> 
         return
     if same_version and not same_data:
         raise SetupError("the dataset changed but its version did not; bump the version")
-    reason = str(after.metadata.get("reason", "")).strip()
+    reason = after.metadata.get("reason")
+    reason = reason.strip() if isinstance(reason, str) else ""
     if not reason or reason == str(before.metadata.get("reason", "")).strip():
         raise SetupError(
             "the baseline changed without a new reason; use rag-gate accept-baseline --reason"

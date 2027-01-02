@@ -108,7 +108,7 @@ def test_a_new_baseline_with_a_new_reason_is_accepted():
     check_baseline_change(accepted("first"), accepted("second", answer=ABSTAINED))
 
 
-@pytest.mark.parametrize("reason", ["first", " first ", "", "  "])
+@pytest.mark.parametrize("reason", ["first", " first ", "", "  ", None, True])
 def test_a_new_baseline_without_its_own_reason_is_rejected(reason):
     with pytest.raises(SetupError, match="reason"):
         check_baseline_change(accepted(" first "), accepted(reason, answer=ABSTAINED))
